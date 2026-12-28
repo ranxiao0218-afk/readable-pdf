@@ -1,0 +1,14 @@
+{
+  "name": "readable-pdf",
+  "version": "2.0.0",
+  "private": true,
+  "description": "中文 AI 文稿的黑白 A4 排版模板",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "pdf": "node scripts/export.cjs",
+    "test": "node scripts/test.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.52.0"
+  }
+}

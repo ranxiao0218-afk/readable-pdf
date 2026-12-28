@@ -1,0 +1,15 @@
+node_modules/
+fonts/*
+!fonts/README.md
+*.ttf
+*.woff*
+*.otf
+*.zip
+.DS_Store
+Thumbs.db
+*.pdf
+!examples/reading.pdf
+*.html
+!index.html
+*.txt
+!examples/reading.txt
