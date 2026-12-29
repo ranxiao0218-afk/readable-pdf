@@ -31,25 +31,43 @@ async function openTemplate() {
   }
 }
 
-async function render(page, text, numbered = true) {
-  return page.evaluate(({ text, numbered }) => {
+const options = {
+  density: ['standard', 'comfortable', 'compact'],
+  headers: ['auto', 'on', 'off'],
+  toc: ['auto', 'on', 'off']
+};
+
+async function render(page, text, numbered = true, settings = {}) {
+  const selected = {};
+  for (const [key, values] of Object.entries(options)) {
+    selected[key] = settings[key] ?? values[0];
+    if (!values.includes(selected[key])) throw Error('无效的参数 --' + key);
+  }
+  return page.evaluate(({ text, numbered, selected }) => {
+    applySettings(selected);
     // User text never runs as HTML or JavaScript.
     document.querySelector('#source').value = text;
     document.querySelector('#number').checked = numbered;
     update();
     return {
-      font: document.querySelector('#fonts').textContent,
+      notices, font: document.querySelector('#fonts').textContent,
       errors: warnings, count: pages.length, title: document.title
     };
-  }, { text, numbered });
+  }, { text, numbered, selected });
 }
 
 async function run() {
   const args = process.argv.slice(2);
   const files = args.filter(arg => !arg.startsWith('--'));
+  const settings = {};
+  for (const arg of args.filter(a => /^--(density|headers|toc)=/.test(a))) {
+    const [key, value] = arg.slice(2).split('=');
+    if (!options[key].includes(value) || arg !== '--' + key + '=' + value) throw Error('无效的参数 ' + arg);
+    settings[key] = value;
+  }
   if (files.length !== 2 || !/\.pdf$/i.test(files[1]) ||
-      args.some(arg => arg.startsWith('--') && !['--no-numbers', '--require-misans'].includes(arg))) {
-    throw Error('用法    node scripts/export.cjs input.txt output.pdf [--no-numbers] [--require-misans]');
+      args.some(arg => arg.startsWith('--') && !/^--(density|headers|toc)=/.test(arg) && !['--no-numbers', '--require-misans'].includes(arg))) {
+    throw Error('用法    node scripts/export.cjs input.txt output.pdf [--density=standard|comfortable|compact] [--headers=auto|on|off] [--toc=auto|on|off] [--no-numbers] [--require-misans]');
   }
   const [input, output] = files;
   const text = fs.readFileSync(input, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -57,7 +75,8 @@ async function run() {
   if (fs.existsSync(output)) throw Error('输出文件已存在，请更换文件名。');
   const { browser, page } = await openTemplate();
   try {
-    const result = await render(page, text, !args.includes('--no-numbers'));
+    const result = await render(page, text, !args.includes('--no-numbers'), settings);
+    for (const notice of new Set(result.notices)) console.warn(notice);
     if (result.errors.length) throw Error(result.errors[0]);
     if (result.font !== 'MiSans') {
       if (args.includes('--require-misans')) throw Error('MiSans 缺失，请参考 fonts/README.md。');

@@ -9,6 +9,7 @@ fonts/*
 Thumbs.db
 *.pdf
 !examples/reading.pdf
+!examples/attention.pdf
 *.html
 !index.html
 *.txt

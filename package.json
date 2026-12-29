@@ -6,7 +6,12 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "pdf": "node scripts/export.cjs",
-    "test": "node scripts/test.cjs"
+    "test": "node scripts/test.cjs",
+    "bundle": "node scripts/bundle.cjs"
+  },
+  "devDependencies": {
+    "katex": "0.19.4",
+    "marked": "17.0.5"
   },
   "dependencies": {
     "playwright-core": "^1.52.0"
